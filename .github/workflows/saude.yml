@@ -1,0 +1,30 @@
+# Alerta: a cada 30 min consulta /api/health do ChatFlow. Se algum espaço de
+# trabalho estiver com problema (vermelho), o job falha e o GitHub manda e-mail.
+name: Alerta de saúde
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  saude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar o ChatFlow
+        env:
+          CHATFLOW_URL: ${{ secrets.CHATFLOW_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CHATFLOW_URL}" ] || [ -z "${CRON_SECRET}" ]; then
+            echo "::error::Configure os segredos CHATFLOW_URL e CRON_SECRET (docs/GITHUB.md)"; exit 1
+          fi
+          body=$(curl -sS --max-time 60 -H "Authorization: Bearer ${CRON_SECRET}" "${CHATFLOW_URL%/}/api/health" || echo '{"level":"danger","error":"ChatFlow fora do ar"}')
+          level=$(echo "$body" | jq -r '.level // "danger"')
+          echo "$body" | jq -r '.workspaces[]? | "\(.workspace): \(.level)\n  - " + ((.problems // []) | join("\n  - "))' || true
+          if [ "$level" = "danger" ]; then
+            echo "::error::ChatFlow com problema. Abra Saúde do sistema."; echo "$body" | jq -r '.error // empty'; exit 1
+          fi
+          echo "Nível: $level"

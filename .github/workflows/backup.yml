@@ -1,0 +1,36 @@
+# Backup semanal do banco (domingo, 03:17 UTC), criptografado com senha,
+# guardado 30 dias como artefato privado do repositório. Restaurar: docs/GITHUB.md.
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Exportar e criptografar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL}" ] || [ ${#BACKUP_PASSPHRASE} -lt 16 ]; then
+            echo "::error::Configure SUPABASE_DB_URL e BACKUP_PASSPHRASE (16+ caracteres) — docs/GITHUB.md"; exit 1
+          fi
+          file="chatflow-$(date -u +%Y%m%d).sql.gz"
+          # pg_dump 17 lê bancos 15, 16 e 17. Esquemas do app (public) e logins (auth).
+          docker run --rm -e DB="$SUPABASE_DB_URL" postgres:17 \
+            sh -c 'pg_dump "$DB" --schema=public --schema=auth --no-owner --no-privileges' | gzip > "$file"
+          test "$(stat -c%s "$file")" -gt 1000
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "$file.gpg" "$file"
+          rm "$file"
+          echo "FILE=$file.gpg" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco
+          path: ${{ env.FILE }}
+          retention-days: 30
