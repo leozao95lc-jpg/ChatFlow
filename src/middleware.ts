@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
 
 /** Rotas acessíveis sem login. As de API têm autenticação própria (assinatura ou segredo). */
-const PUBLIC_PREFIXES = ["/login", "/api/webhooks/", "/api/cron/", "/api/health", "/l/"];
+const PUBLIC_PREFIXES = ["/login", "/cadastro", "/api/webhooks/", "/api/cron/", "/api/health", "/l/"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -101,8 +101,8 @@ export default async function ConfiguracoesPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-muted">
             <p>
-              <strong className="text-foreground">Excluir os dados de uma pessoa:</strong> abra a ficha em{" "}
-              <Link href="/contatos" className="text-accent hover:underline">Contatos</Link> → Privacidade. Apaga ficha,
+              <strong className="text-foreground">Excluir os dados de uma pessoa:</strong> abra a conversa na{" "}
+              <Link href="/caixa-de-entrada" className="text-accent hover:underline">Caixa de entrada</Link>, clique no nome da pessoa e vá em Privacidade. Apaga ficha,
               conversa, mensagens, comentários e histórico de automações.
             </p>
             <p>

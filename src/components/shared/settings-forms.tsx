@@ -24,7 +24,7 @@ export function ProfileForm({ fullName, email }: { fullName: string | null; emai
       <Field label="Nome">
         <Input name="full_name" defaultValue={fullName ?? ""} maxLength={120} placeholder="Seu nome" />
       </Field>
-      <Field label="E-mail" hint="Alterado pelo administrador no Supabase.">
+      <Field label="E-mail" hint="O e-mail de acesso não pode ser alterado aqui.">
         <Input value={email} disabled readOnly />
       </Field>
       <div className="flex items-center gap-3">

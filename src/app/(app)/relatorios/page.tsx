@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { CircleCheck, Info, MessageCircle, MousePointerClick, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -16,6 +16,22 @@ import { cn, formatNumber } from "@/lib/utils";
 export const metadata: Metadata = { title: "Relatórios" };
 export const dynamic = "force-dynamic";
 
+/** Indicador em cartão: número grande, ícone discreto e uma linha de contexto. */
+function Kpi({ label, value, hint, icon: Icon }: { label: string; value: string; hint: string; icon: LucideIcon }) {
+  return (
+    <div className="group rounded-2xl border bg-surface p-5 transition-colors hover:border-primary/40">
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-xs font-medium text-muted">{label}</span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 transition-colors group-hover:bg-primary/15">
+          <Icon className="size-4 text-accent group-hover:text-primary" />
+        </span>
+      </div>
+      <div className="mt-4 text-3xl font-semibold tabular-nums tracking-tight">{value}</div>
+      <div className="mt-1 text-xs text-muted">{hint}</div>
+    </div>
+  );
+}
+
 export default async function RelatoriosPage({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
   const { dias } = await searchParams;
   const days = parsePeriod(dias);
@@ -29,12 +45,10 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
     loadReports(supabase, workspace.id, days),
   ]);
 
-  const kpis = [
-    { label: "Taxa de resposta", value: pct(m.messagesAnswered, m.messagesReceived), hint: "Enviadas ÷ recebidas" },
-    { label: "Sucesso das automações", value: pct(outcomes.completed, outcomes.completed + outcomes.failed), hint: "Concluídas ÷ (concluídas + falhas)" },
-    { label: "Taxa de clique", value: pctOrDash(clickRate(r.funnel)), hint: "Quem clicou ÷ links rastreados enviados" },
-    { label: "Novos contatos", value: formatNumber(m.newContacts), hint: "Total no período" },
-  ];
+  // Destaque comercial: de cada comentário, quantos viraram clique no link.
+  const conversion = r.funnel.comments ? r.funnel.clicked / r.funnel.comments : null;
+  const per100 = conversion === null ? null : Math.round(conversion * 100);
+  const success = pct(outcomes.completed, outcomes.completed + outcomes.failed);
   const hasMessages = m.byDay.some((d) => d.recebidas || d.respondidas);
 
   return (
@@ -57,16 +71,35 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((k) => (
-          <Card key={k.label}>
-            <CardContent>
-              <div className="text-xs text-muted">{k.label}</div>
-              <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">{k.value}</div>
-              <div className="mt-1 text-[11px] text-muted">{k.hint}</div>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {/* Destaque: ocupa duas colunas e mostra a conversão em linguagem de negócio */}
+        <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/25 via-surface to-accent/10 p-6 md:col-span-2">
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-primary/25 blur-3xl" />
+          <div className="relative flex h-full flex-col justify-between gap-6">
+            <div className="flex items-center gap-2 text-xs font-medium text-primary">
+              <MousePointerClick className="size-4" />
+              Comentário que virou clique
+            </div>
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-5xl font-semibold tabular-nums tracking-tight">{pctOrDash(conversion)}</span>
+              </div>
+              <p className="mt-3 max-w-md text-sm text-muted">
+                {per100 === null ? (
+                  "Ainda não há comentários no período para medir."
+                ) : (
+                  <>
+                    De cada 100 pessoas que comentaram, <strong className="text-foreground">{per100}</strong> clicaram no seu link
+                    automático. Ele é enviado no Direct logo após o comentário.
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <Kpi label="Pedidos recebidos" value={formatNumber(r.funnel.requests)} hint="Comentários com a palavra-chave" icon={MessageCircle} />
+        <Kpi label="Automações com sucesso" value={success} hint="Concluídas ÷ (concluídas + falhas)" icon={CircleCheck} />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_3fr]">

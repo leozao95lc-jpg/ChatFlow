@@ -165,7 +165,7 @@ export default async function CaixaDeEntradaPage({
         actions={anyAccount ? <FetchDirectButton lastPolledLabel={lastPolled ? formatDateTime(lastPolled) : "nunca"} /> : undefined}
       />
 
-      <Card className="grid min-h-[600px] grid-cols-1 overflow-hidden lg:grid-cols-[300px_1fr_280px]">
+      <Card className="grid min-h-[600px] grid-cols-1 overflow-hidden lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_280px]">
         {/* 1. Lista de conversas */}
         <div className="flex flex-col border-b lg:border-b-0 lg:border-r">
           <div className="space-y-2 border-b p-3">
@@ -243,8 +243,8 @@ export default async function CaixaDeEntradaPage({
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-                <div className="min-w-0">
-                  <Link href={`/contatos/${selected.contacts.id}`} className="truncate text-sm font-medium hover:underline">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/contatos/${selected.contacts.id}`} className="block truncate text-sm font-medium hover:underline">
                     {contactDisplay(selected.contacts)}
                   </Link>
                   {selected.contacts.name && selected.contacts.username && (
@@ -292,8 +292,8 @@ export default async function CaixaDeEntradaPage({
           )}
         </div>
 
-        {/* 3. Contato */}
-        <div className="space-y-5 p-4 text-sm">
+        {/* 3. Contato: abaixo da conversa em telas médias, à direita em telas grandes */}
+        <div className="space-y-5 border-t p-4 text-sm lg:col-span-2 xl:col-span-1 xl:border-t-0">
           {selected && contactDetail ? (
             <>
               <div>

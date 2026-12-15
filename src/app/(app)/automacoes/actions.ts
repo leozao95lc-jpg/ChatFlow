@@ -9,6 +9,7 @@ import { hasErrors, validateGraph, type Issue } from "@/lib/automation/validate"
 import { templateGraph, type TemplateId } from "@/lib/automation/templates";
 import type { FlowGraph } from "@/lib/automation/types";
 import { loadDraft } from "@/lib/automation/load";
+import { ensureRoom } from "@/lib/limits";
 
 export type SaveResult = { ok: boolean; message: string | null; savedAt?: string };
 export type PublishResult = { ok: boolean; message: string | null; issues?: Issue[]; version?: number };
@@ -36,7 +37,9 @@ async function saveGraph(db: SupabaseClient, id: string, name: string, graph: Fl
 }
 
 export async function createAutomation(template: TemplateId): Promise<void> {
-  const { supabase, workspace, user } = await getContext();
+  const { supabase, workspace, user, plan } = await getContext();
+  const room = await ensureRoom(supabase, workspace.id, plan, "automacoes");
+  if (!room.allowed) throw new Error(room.message ?? "Limite do plano atingido.");
   const t = templateGraph(template === "blank" ? "blank" : "comment_link");
   const { data, error } = await supabase
     .from("automations")
@@ -102,7 +105,9 @@ export async function setAutomationStatus(id: string, status: "active" | "paused
 
 export async function duplicateAutomation(id: string): Promise<void> {
   if (!isUuid(id)) throw new Error("Automação inválida.");
-  const { supabase, workspace, user } = await getContext();
+  const { supabase, workspace, user, plan } = await getContext();
+  const room = await ensureRoom(supabase, workspace.id, plan, "automacoes");
+  if (!room.allowed) throw new Error(room.message ?? "Limite do plano atingido.");
   const { data: original } = await supabase
     .from("automations")
     .select("name, trigger_type, trigger_config, account_id")

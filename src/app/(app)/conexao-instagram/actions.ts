@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { connectInstagram } from "@/lib/meta/connect";
+import { limitMessage } from "@/lib/plans";
 
 export type DisconnectResult = { ok: boolean; message: string | null };
 
@@ -35,11 +36,14 @@ export type ConnectState =
  * criptografado e inscreve a conta nos webhooks. O token nunca volta ao navegador.
  */
 export async function connectAccountAction(token: string, igId?: string): Promise<ConnectState> {
-  const { workspace, canAdmin } = await getContext();
+  const { workspace, canAdmin, plan } = await getContext();
   if (!canAdmin) return { status: "error", message: "Somente proprietário ou administrador pode conectar contas." };
   if (igId !== undefined && !/^\d{5,30}$/.test(igId)) return { status: "error", message: "Conta inválida." };
 
-  const r = await connectInstagram(createAdminClient(), workspace.id, token, igId);
+  const r = await connectInstagram(createAdminClient(), workspace.id, token, igId, undefined, {
+    max: plan.limits.contas,
+    message: limitMessage(plan, "contas"),
+  });
   if (r.kind === "error") return { status: "error", message: r.message };
   if (r.kind === "choose") return { status: "choose", accounts: r.accounts };
 

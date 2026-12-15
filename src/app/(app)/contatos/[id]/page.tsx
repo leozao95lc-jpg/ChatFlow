@@ -90,8 +90,8 @@ export default async function ContatoPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <Link href="/contatos" className="mb-3 inline-flex items-center gap-1.5 text-xs text-muted hover:text-foreground">
-        <ArrowLeft className="size-3.5" /> Contatos
+      <Link href="/caixa-de-entrada" className="mb-3 inline-flex items-center gap-1.5 text-xs text-muted hover:text-foreground">
+        <ArrowLeft className="size-3.5" /> Caixa de entrada
       </Link>
       <PageHeader
         title={contactDisplay(contact)}

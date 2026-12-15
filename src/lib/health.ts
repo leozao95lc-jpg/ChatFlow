@@ -32,6 +32,16 @@ export const POLL_STALE_MIN = 5;
 
 const minutesSince = (iso: string, now: Date) => (now.getTime() - new Date(iso).getTime()) / 60_000;
 
+/** "há 5 min", "há 3 h", "há 2 dias": tempo legível para quem não é técnico. */
+export function formatAgo(minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  if (m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `há ${h} h`;
+  const d = Math.round(h / 24);
+  return `há ${d} ${d === 1 ? "dia" : "dias"}`;
+}
+
 export function evaluateHealth(h: HealthInput, now = new Date()): HealthCheck[] {
   const checks: HealthCheck[] = [];
 
@@ -51,20 +61,20 @@ export function evaluateHealth(h: HealthInput, now = new Date()): HealthCheck[] 
         detail: `A Meta limitou as chamadas. Consulta e envios pausados até ${until} (UTC) e retomam sozinhos; mensagens pendentes saem depois.`,
       });
     } else if (!h.autoPoll) {
-      const last = a.lastPolledAt ? `há ${Math.max(0, Math.round(minutesSince(a.lastPolledAt, now)))} min` : "nunca";
+      const last = a.lastPolledAt ? formatAgo(minutesSince(a.lastPolledAt, now)) : "nunca";
       const usage = a.usagePct != null ? ` Cota da Meta usada: ${a.usagePct}%.` : "";
       checks.push({
         id: `poll-${a.username}`, label, level: "ok",
         detail: `Conectada. Direct buscado manualmente (consulta automática desligada para poupar a cota). Última busca: ${last}.${usage}`,
       });
     } else if (!a.lastPolledAt) {
-      checks.push({ id: `poll-${a.username}`, label, level: "danger", detail: "Nunca consultado: o agendador não está chamando o ChatFlow (npm run agendar -- status)." });
+      checks.push({ id: `poll-${a.username}`, label, level: "danger", detail: "Ainda não houve consulta do Direct nesta conta. Use Buscar Direct agora na caixa de entrada." });
     } else {
       const m = minutesSince(a.lastPolledAt, now);
       if (m > POLL_STALE_MIN) {
         checks.push({
           id: `poll-${a.username}`, label, level: "danger",
-          detail: `Última consulta há ${Math.round(m)} min. ${a.lastError ? `Último erro: ${a.lastError}` : "Verifique o agendador (npm run agendar -- status)."}`,
+          detail: `Última consulta ${formatAgo(m)}. ${a.lastError ? `Último erro: ${a.lastError}` : "Verifique a conexão em Conexão Instagram."}`,
         });
       } else if (a.lastError) {
         checks.push({ id: `poll-${a.username}`, label, level: "warning", detail: `Consultando, mas a última tentativa falhou: ${a.lastError}` });
@@ -73,7 +83,7 @@ export function evaluateHealth(h: HealthInput, now = new Date()): HealthCheck[] 
       } else {
         checks.push({
           id: `poll-${a.username}`, label, level: "ok",
-          detail: `Última consulta há ${Math.max(0, Math.round(m))} min.${a.usagePct != null ? ` Cota da Meta usada: ${a.usagePct}%.` : ""}`,
+          detail: `Última consulta ${formatAgo(m)}.${a.usagePct != null ? ` Cota da Meta usada: ${a.usagePct}%.` : ""}`,
         });
       }
     }

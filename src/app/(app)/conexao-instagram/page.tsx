@@ -23,7 +23,7 @@ const rules = [
   "Direct: só é possível responder até 24 horas depois da última mensagem do contato.",
   "Comentário: uma única resposta privada por comentário, em até 7 dias.",
   "Sem mensagem ativa para quem nunca interagiu — o ChatFlow não tentará contornar isso.",
-  "Direct iniciado pelo seguidor entra pelo botão \"Buscar Direct agora\" na caixa de entrada: o webhook de mensagens não é entregue sem App Review, e a consulta automática esgota a cota da Meta.",
+  "Mensagens do Direct entram pelo botão \"Buscar Direct agora\" na caixa de entrada. A consulta automática é limitada pela cota de chamadas da Meta, por isso fica desligada por padrão.",
 ];
 
 const statusBadge = {
