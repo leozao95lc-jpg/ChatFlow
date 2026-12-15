@@ -27,9 +27,6 @@ export function SignUpForm() {
       <Field label="Seu nome">
         <Input name="full_name" autoComplete="name" required defaultValue={v.fullName} />
       </Field>
-      <Field label="Nome do espaço de trabalho" hint="Normalmente o nome da sua empresa ou da sua marca.">
-        <Input name="workspace_name" required defaultValue={v.workspaceName} />
-      </Field>
       <Field label="E-mail">
         <Input name="email" type="email" autoComplete="email" required defaultValue={v.email} />
       </Field>

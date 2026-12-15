@@ -12,9 +12,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Com a confirmação de e-mail ligada no Supabase, a conta só entra depois do link.
  */
 export async function signUp(_prev: SignUpState, form: FormData): Promise<SignUpState> {
+  const fullName = String(form.get("full_name") ?? "").trim().slice(0, 120);
   const values: SignUpValues = {
-    fullName: String(form.get("full_name") ?? "").trim().slice(0, 120),
-    workspaceName: String(form.get("workspace_name") ?? "").trim().slice(0, 120),
+    fullName,
+    // Sem campo próprio: o espaço começa com o nome da pessoa e pode ser renomeado em Configurações.
+    workspaceName: `Espaço de ${fullName.split(" ")[0] || "trabalho"}`.slice(0, 120),
     email: String(form.get("email") ?? "").trim().toLowerCase(),
   };
   const password = String(form.get("password") ?? "");
@@ -22,7 +24,6 @@ export async function signUp(_prev: SignUpState, form: FormData): Promise<SignUp
 
   const fail = (error: string): SignUpState => ({ status: "error", error, values });
   if (!values.fullName) return fail("Informe seu nome.");
-  if (!values.workspaceName) return fail("Dê um nome ao seu espaço de trabalho (ex.: o nome da sua empresa).");
   if (!EMAIL_RE.test(values.email)) return fail("Informe um e-mail válido.");
   if (password.length < 10) return fail("Use uma senha com pelo menos 10 caracteres.");
   if (password !== confirm) return fail("As senhas não conferem.");
