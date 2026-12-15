@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, type LoginState } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,11 @@ export function LoginForm({ next }: { next: string }) {
       <Field label="Senha">
         <Input name="password" type="password" autoComplete="current-password" required />
       </Field>
+      <div className="-mt-2 text-right">
+        <Link href="/esqueci-senha" className="text-xs font-medium text-primary hover:underline">
+          Esqueci minha senha
+        </Link>
+      </div>
       {state.error && (
         <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
           {state.error}

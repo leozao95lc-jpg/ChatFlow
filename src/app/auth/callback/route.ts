@@ -14,5 +14,5 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
     console.error("[auth] exchangeCodeForSession:", error.message);
   }
-  return NextResponse.redirect(new URL("/login?erro=facebook", url.origin));
+  return NextResponse.redirect(new URL("/login?erro=sessao", url.origin));
 }

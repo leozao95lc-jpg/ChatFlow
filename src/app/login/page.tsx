@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Entrar" };
 
 const ERRO: Record<string, string> = {
   facebook: "Não foi possível entrar com o Facebook. Tente de novo ou use e-mail e senha.",
+  sessao: "Não foi possível concluir o acesso. O link pode ter expirado: tente de novo ou peça um novo em Esqueci minha senha.",
 };
 
 export default async function LoginPage({
