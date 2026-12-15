@@ -7,7 +7,8 @@ const PUBLIC_PREFIXES = ["/login", "/cadastro", "/api/webhooks/", "/api/cron/", 
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
+  // "/" é exata: a página inicial é pública e manda quem já entrou para o Dashboard.
+  const isPublic = pathname === "/" || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
 
   if (!isSupabaseConfigured()) {
     // Sem Supabase não há como autenticar: a tela de login explica o que falta.
