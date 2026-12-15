@@ -37,7 +37,7 @@ export function AuthShell({
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-40 h-96 bg-[radial-gradient(closest-side,rgba(139,92,246,0.22),transparent)]"
+        className="pointer-events-none absolute inset-x-0 -top-40 h-96 bg-[radial-gradient(closest-side,rgba(124,108,247,0.22),transparent)]"
       />
       <div className="relative grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
         <aside className="hidden lg:block">
