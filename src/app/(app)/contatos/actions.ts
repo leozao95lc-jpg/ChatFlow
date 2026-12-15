@@ -91,5 +91,5 @@ export async function deleteContactData(contactId: string, confirmation: string)
   }
   revalidatePath("/contatos");
   revalidatePath("/caixa-de-entrada");
-  redirect("/contatos?excluido=1");
+  redirect("/caixa-de-entrada");
 }

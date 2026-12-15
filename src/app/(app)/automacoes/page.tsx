@@ -66,8 +66,8 @@ export default async function AutomacoesPage() {
         <span className="font-medium">Automações ativas respondem de verdade.</span>{" "}
         <span className="text-muted">
           Toda automação nova começa em <strong className="text-foreground">modo de teste</strong>: só responde às contas que você listar no
-          editor. Comentários são respondidos na hora; mensagens do Direct, na próxima consulta (cerca de 1 minuto depois de publicado na
-          Vercel; até lá, quando você roda <code className="font-mono text-xs">npm run meta consultar</code>).
+          editor. Comentários são respondidos na hora. Mensagens do Direct entram quando você usa{" "}
+          <strong className="text-foreground">Buscar Direct agora</strong> na caixa de entrada.
         </span>
       </div>
 

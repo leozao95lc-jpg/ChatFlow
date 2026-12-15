@@ -33,6 +33,8 @@ export async function connectInstagram(
   rawToken: string,
   chosenIgId?: string,
   fetchImpl?: typeof fetch,
+  /** Limite de contas ativas do plano. Não vale para reconectar uma conta já ativa. */
+  accountLimit?: { max: number; message: string },
 ): Promise<ConnectResult> {
   const token = rawToken.trim().replace(/\s+/g, "");
   if (token.length < 50 || !/^[A-Za-z0-9_-]+$/.test(token)) {
@@ -67,12 +69,23 @@ export async function connectInstagram(
 
   const { data: existing, error: exErr } = await db
     .from("connected_accounts")
-    .select("id, workspace_id")
+    .select("id, workspace_id, status")
     .eq("ig_user_id", account.id)
     .maybeSingle();
   if (exErr) return { kind: "error", message: "Não foi possível ler as contas conectadas." };
   if (existing && existing.workspace_id !== workspaceId) {
     return { kind: "error", message: "Esta conta do Instagram já está conectada a outro espaço de trabalho." };
+  }
+
+  const alreadyActive = !!existing && existing.status === "active";
+  if (accountLimit && !alreadyActive) {
+    const { count, error: cntErr } = await db
+      .from("connected_accounts")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId)
+      .eq("status", "active");
+    if (cntErr) return { kind: "error", message: "Não foi possível conferir o limite do plano." };
+    if ((count ?? 0) >= accountLimit.max) return { kind: "error", message: accountLimit.message };
   }
 
   const { data: saved, error: aErr } = await db

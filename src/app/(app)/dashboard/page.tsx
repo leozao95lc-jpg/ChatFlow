@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { MessageSquare, TriangleAlert, Reply, UserPlus, Users, Workflow, Zap, type LucideIcon } from "lucide-react";
+import { MessageSquare, TriangleAlert, Reply, Workflow, Zap, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AutomationsChart, ConversationsChart } from "@/components/dashboard/charts";
 import { getContext } from "@/lib/workspace";
-import { describeAudit, executionOutcomes, getDashboardMetrics, pct } from "@/lib/metrics";
+import { describeAudit, executionOutcomes, getDashboardMetrics } from "@/lib/metrics";
+import { onboardingProgress } from "@/lib/onboarding";
+import { OnboardingCard } from "@/components/dashboard/onboarding-card";
 import { formatDateTime, formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -13,9 +15,10 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const { supabase, workspace } = await getContext();
-  const [m, outcomes, { data: activity }] = await Promise.all([
+  const [m, outcomes, onboarding, { data: activity }] = await Promise.all([
     getDashboardMetrics(supabase, workspace.id, 7),
     executionOutcomes(supabase, workspace.id, 7),
+    onboardingProgress(supabase, workspace.id),
     supabase
       .from("audit_logs")
       .select("id, action, entity, metadata, created_at")
@@ -25,13 +28,11 @@ export default async function DashboardPage() {
   ]);
 
   const stats: { label: string; value: string; hint: string; icon: LucideIcon }[] = [
-    { label: "Total de contatos", value: formatNumber(m.totalContacts), hint: "Base acumulada", icon: Users },
-    { label: "Novos contatos", value: formatNumber(m.newContacts), hint: "Últimos 7 dias", icon: UserPlus },
     { label: "Mensagens recebidas", value: formatNumber(m.messagesReceived), hint: "Últimos 7 dias", icon: MessageSquare },
     {
       label: "Mensagens enviadas",
       value: formatNumber(m.messagesAnswered),
-      hint: m.messagesReceived ? `Últimos 7 dias · ${pct(m.messagesAnswered, m.messagesReceived)} das recebidas` : "Últimos 7 dias",
+      hint: "Últimos 7 dias",
       icon: Reply,
     },
     {
@@ -48,9 +49,11 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description={`Visão geral de ${workspace.name} nos últimos 7 dias.`} />
+      <PageHeader title="Dashboard" description="Resumo dos últimos 7 dias deste espaço de trabalho." />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {onboarding.some((s) => !s.done) && <OnboardingCard steps={onboarding} />}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map(({ label, value, hint, icon: Icon }) => (
           <Card key={label}>
             <CardContent>

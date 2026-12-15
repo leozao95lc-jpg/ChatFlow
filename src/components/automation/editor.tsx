@@ -355,7 +355,7 @@ function EditorInner(props: EditorProps) {
             >
               <Background gap={20} />
               <Controls showInteractive={false} />
-              <MiniMap pannable zoomable className="!bg-surface" maskColor="rgba(14,15,19,0.7)" />
+              <MiniMap pannable zoomable className="!bg-surface" maskColor="rgba(10,12,17,0.7)" />
             </ReactFlow>
           </IssuesContext.Provider>
         </div>

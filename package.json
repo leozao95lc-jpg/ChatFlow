@@ -17,6 +17,7 @@
     "agendar": "tsx --env-file=.env.local scripts/agendar.ts"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@xyflow/react": "^12.12.1",

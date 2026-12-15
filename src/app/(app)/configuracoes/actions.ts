@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/workspace";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ensureRoom } from "@/lib/limits";
 
 export type FormState = { ok: boolean; message: string | null };
 
@@ -49,7 +50,7 @@ function temporaryPassword(): string {
  * Só o proprietário gerencia a equipe (mesma regra do RLS).
  */
 export async function addTeamMember(_prev: MemberState, form: FormData): Promise<MemberState> {
-  const { workspace, role } = await getContext();
+  const { workspace, role, plan, supabase } = await getContext();
   if (role !== "owner") return { ok: false, message: "Somente o proprietário pode adicionar pessoas." };
 
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -57,6 +58,9 @@ export async function addTeamMember(_prev: MemberState, form: FormData): Promise
   const newRole = String(form.get("role") ?? "agent");
   if (!EMAIL_RE.test(email)) return { ok: false, message: "Informe um e-mail válido." };
   if (newRole !== "agent" && newRole !== "admin") return { ok: false, message: "Papel inválido." };
+
+  const room = await ensureRoom(supabase, workspace.id, plan, "membros");
+  if (!room.allowed) return { ok: false, message: room.message ?? "Limite do plano atingido." };
 
   const admin = createAdminClient();
   const { data: existing } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();

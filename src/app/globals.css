@@ -2,22 +2,22 @@
 
 /*
  * ChatFlow — tokens de design.
- * Tema único escuro (grafite). Roxo = ação primária, azul = informação/apoio.
+ * Tema único escuro (azul-grafite profundo). Índigo = ação primária, turquesa = informação/apoio.
  */
 :root {
-  --background: #0e0f13;
-  --surface: #15171c;
-  --surface-2: #1c1f26;
-  --surface-3: #252932;
-  --border: #2a2e38;
-  --foreground: #e8eaf0;
-  --muted: #8d93a3;
-  --primary: #8b5cf6;
-  --primary-hover: #7c4ef0;
-  --accent: #3b82f6;
+  --background: #0a0c11;
+  --surface: #11141b;
+  --surface-2: #171b24;
+  --surface-3: #1f2430;
+  --border: #242a36;
+  --foreground: #eef0f6;
+  --muted: #8b92a5;
+  --primary: #7c6cf7;
+  --primary-hover: #6a58f2;
+  --accent: #2dd4bf;
   --success: #34d399;
   --warning: #fbbf24;
-  --danger: #f87171;
+  --danger: #fb7185;
 }
 
 @theme inline {
@@ -34,7 +34,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
