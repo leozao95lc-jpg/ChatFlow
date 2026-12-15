@@ -3,12 +3,21 @@ import type { Metadata } from "next";
 import { TriangleAlert } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { FacebookButton, OrDivider } from "@/components/auth/facebook-button";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+const ERRO: Record<string, string> = {
+  facebook: "Não foi possível entrar com o Facebook. Tente de novo ou use e-mail e senha.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; erro?: string }>;
+}) {
+  const { next, erro } = await searchParams;
   const configured = isSupabaseConfigured();
 
   return (
@@ -24,8 +33,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </>
       }
     >
+      {erro && ERRO[erro] && (
+        <p role="alert" className="mb-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+          {ERRO[erro]}
+        </p>
+      )}
+
       {configured ? (
-        <LoginForm next={next ?? "/dashboard"} />
+        <>
+          <FacebookButton label="Entrar com o Facebook" />
+          <OrDivider />
+          <LoginForm next={next ?? "/dashboard"} />
+        </>
       ) : (
         <div className="flex gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
